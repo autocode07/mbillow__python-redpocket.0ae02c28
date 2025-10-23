@@ -256,7 +256,3 @@ class RedPocket:
         return RedPocketLineDetails.from_api(
             api_response=details_json.get("return_data")
         )
-
-    def get_all_line_details(self) -> List[Tuple[RedPocketLine, RedPocketLineDetails]]:
-        all_lines = self.get_lines()
-        return [(line, line.get_details()) for line in all_lines]
