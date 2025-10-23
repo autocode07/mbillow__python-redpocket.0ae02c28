@@ -6,8 +6,9 @@ RedPocket Exceptions
 class RedPocketException(Exception):
     """Base API Exception"""
 
-    def __init__(self, message: str = ""):
-        self.message = message
+    def __init__(self, message: str=''):
+        """TODO: Implement this function"""
+        super().__init__(message)
 
 
 class RedPocketAuthError(RedPocketException):
