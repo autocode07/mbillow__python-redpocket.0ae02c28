@@ -96,13 +96,12 @@ class RedPocketLineDetails:
         return int(delta.days)
 
     @property
-    def remaining_months_purchased(self) -> int:
+    def remaining_months_purchased(self) ->int:
         """Number of months left for automatic renewal."""
-        start_date = _today()
-        end_date = self.last_expiration
-        return (end_date.year - start_date.year) * 12 + (
-            end_date.month - start_date.month
-        )
+        delta = self.expiration - _today()
+        # Convert days to months (approximate, using 30.44 days per month average)
+        months = delta.days / 30.44
+        return int(months)
 
 
 @dataclass
