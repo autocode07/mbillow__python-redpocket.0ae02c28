@@ -219,16 +219,9 @@ class RedPocket:
         request_json = request.json()
 
         return_code = request_json.get("return_code", -1)
-        if return_code == 1:
-            return request
 
         if return_code == 11 and _is_retry:
             raise RedPocketAuthError("Request failed even after re-authentication!")
-
-        # If the API thinks we aren't logged-in, re-authenticate.
-        if return_code == 11:
-            self._login()
-            return self.request(method=method, url=url, data=data, _is_retry=True)
 
         raise RedPocketAPIError("Unknown Error", return_code)
 
