@@ -56,8 +56,6 @@ class RedPocketLineDetails:
     def from_api(cls, api_response: dict):
         def sanitize_balance(balance: str) -> int:
             """API design is hard... What even is a none type..."""
-            if balance.lower() in ["unlimited", "n/a"]:
-                return -1
             return int(re.sub(r"\D+", "", balance))
 
         def str_to_date(date_str: str) -> datetime.date:
