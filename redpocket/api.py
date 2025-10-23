@@ -62,10 +62,6 @@ class RedPocketLineDetails:
 
         def str_to_date(date_str: str) -> datetime.date:
             """Two formats of date values... because why not?!"""
-            try:
-                return datetime.strptime(date_str, "%m/%d/%Y").date()
-            except ValueError:
-                return datetime.strptime(date_str, "%Y-%m-%d").date()
 
         return cls(
             number=int(api_response.get("mdn")),
