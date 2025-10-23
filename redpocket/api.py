@@ -209,16 +209,10 @@ class RedPocket:
         _is_retry: bool = False,
     ) -> requests.Response:
         self._logger.debug("API Request: [%s] URL: %s", method.upper(), url)
-
-        request = self._session.request(
-            method=method, url=url, params=params, data=data
-        )
         if request.status_code != requests.codes.ok:
             raise RedPocketAPIError("API Returned Non-200 Response!")
 
         request_json = request.json()
-
-        return_code = request_json.get("return_code", -1)
         if return_code == 1:
             return request
 
