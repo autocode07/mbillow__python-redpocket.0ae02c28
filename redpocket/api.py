@@ -159,6 +159,27 @@ class RedPocketLine:
 class RedPocket:
     """Simple API Interface for RedPocket Accounts"""
 
+    def get_all_line_details(self) -> List[Tuple[RedPocketLine, RedPocketLineDetails]]:
+        all_lines = self.get_lines()
+        return [(line, line.get_details()) for line in all_lines]
+
+    def _login(self):
+        """Login to the RedPocket account."""
+
+        # Make sure the CSRF is not an empty string.
+        csrf = self._fetch_csrf()
+
+        form_data = {"mdn": self._username, "password": self._password, "csrf": csrf}
+        login_req = self._session.post(
+            "https://www.redpocket.com/login", data=form_data
+        )
+        returned_ok = login_req.status_code == requests.codes.ok
+        has_cookie = "redpocket" in login_req.cookies.keys()
+        did_redirect = login_req.url == "https://www.redpocket.com/my-lines"
+        if returned_ok and has_cookie and did_redirect:
+            return
+        raise RedPocketAuthError("Failed to authenticate to RedPocket!")
+
     def __init__(self, username: str, password: str):
         self._logger = logging.getLogger("redpocket")
         self._session = requests.Session()
@@ -183,22 +204,16 @@ class RedPocket:
 
         raise RedPocketException("Failed to get CSRF token from login page!")
 
-    def _login(self):
-        """Login to the RedPocket account."""
+    def get_lines(self) -> List[RedPocketLine]:
+        lines = self.request(url="https://www.redpocket.com/account/get-other-lines")
+        lines_json = lines.json()
 
-        # Make sure the CSRF is not an empty string.
-        csrf = self._fetch_csrf()
-
-        form_data = {"mdn": self._username, "password": self._password, "csrf": csrf}
-        login_req = self._session.post(
-            "https://www.redpocket.com/login", data=form_data
-        )
-        returned_ok = login_req.status_code == requests.codes.ok
-        has_cookie = "redpocket" in login_req.cookies.keys()
-        did_redirect = login_req.url == "https://www.redpocket.com/my-lines"
-        if returned_ok and has_cookie and did_redirect:
-            return
-        raise RedPocketAuthError("Failed to authenticate to RedPocket!")
+        return [
+            RedPocketLine.from_other_lines_api(
+                api_response=account, details_callback=self.get_line_details
+            )
+            for account in lines_json.get("return_data", {}).get("confirmedLines", [])
+        ]
 
     def request(
         self,
@@ -232,17 +247,6 @@ class RedPocket:
 
         raise RedPocketAPIError("Unknown Error", return_code)
 
-    def get_lines(self) -> List[RedPocketLine]:
-        lines = self.request(url="https://www.redpocket.com/account/get-other-lines")
-        lines_json = lines.json()
-
-        return [
-            RedPocketLine.from_other_lines_api(
-                api_response=account, details_callback=self.get_line_details
-            )
-            for account in lines_json.get("return_data", {}).get("confirmedLines", [])
-        ]
-
     def get_line_details(self, account_hash: str) -> RedPocketLineDetails:
         params = {
             "id": account_hash,
@@ -256,7 +260,3 @@ class RedPocket:
         return RedPocketLineDetails.from_api(
             api_response=details_json.get("return_data")
         )
-
-    def get_all_line_details(self) -> List[Tuple[RedPocketLine, RedPocketLineDetails]]:
-        all_lines = self.get_lines()
-        return [(line, line.get_details()) for line in all_lines]
