@@ -190,11 +190,7 @@ class RedPocket:
         csrf = self._fetch_csrf()
 
         form_data = {"mdn": self._username, "password": self._password, "csrf": csrf}
-        login_req = self._session.post(
-            "https://www.redpocket.com/login", data=form_data
-        )
         returned_ok = login_req.status_code == requests.codes.ok
-        has_cookie = "redpocket" in login_req.cookies.keys()
         did_redirect = login_req.url == "https://www.redpocket.com/my-lines"
         if returned_ok and has_cookie and did_redirect:
             return
